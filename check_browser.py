@@ -40,6 +40,16 @@ def main():
             page.reload(wait_until="domcontentloaded")
             expect(page.locator("#recent")).to_contain_text("Synthetic lunch")
             expect(page.locator("#budget-note")).to_contain_text("874,50")
+            expect(page.locator(".trend-row")).to_have_count(6)
+            expect(page.locator("#trend-detail")).to_contain_text("125,50")
+            before = page.evaluate("JSON.stringify(localStorage)")
+            page.locator("#sample").click()
+            expect(page.locator("#trend-detail")).to_contain_text("Örnek veri")
+            page.locator(".trend-row").first.click()
+            expect(page.locator("#trend-detail")).to_contain_text("2026-01")
+            page.locator("#sample").click()
+            assert page.evaluate("JSON.stringify(localStorage)") == before
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.screenshot(path="browser-preview.png", full_page=True)
             assert not errors, errors
             context.close()
