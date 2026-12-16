@@ -1,5 +1,7 @@
 # Pocket Ledger
 
+[![CI and Pages](https://github.com/MustafaSoyy/pocket-ledger/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/MustafaSoyy/pocket-ledger/actions/workflows/publish.yml) · [Live application](https://mustafasoyy.github.io/pocket-ledger/)
+
 A mobile-first, Turkish-language personal budgeting PWA. Track income and expenses without an account, bank integration, or external API.
 
 ## Features
@@ -27,7 +29,7 @@ node --check app.js
 node --check sw.js
 ```
 
-32 automated tests pass: 18 pure domain tests and 14 integration tests using simulated DOM, local storage, downloads and service-worker APIs. They cover exact money arithmetic, dates, monthly totals, budgets, editing/deleting, filtering, backup validation, CSV escaping, storage failures, icon assets, and offline fallback logic. JavaScript syntax checks and local HTTP serving also passed. Browser navigation was blocked by the execution environment (ERR_BLOCKED_BY_ADMINISTRATOR); the simulated tests do not replace real browser or physical device testing.
+32 automated tests pass: 18 pure domain tests and 14 integration tests using simulated DOM, local storage, downloads and service-worker APIs. They cover exact money arithmetic, dates, monthly totals, budgets, editing/deleting, filtering, backup validation, CSV escaping, storage failures, icon assets, and offline fallback logic. JavaScript syntax checks and local HTTP serving also passed. A subsequent real Chrome test verified transaction entry, budget calculations, data persistence and offline reload at a mobile-sized viewport. [Passing CI and browser screenshot artifact](https://github.com/MustafaSoyy/pocket-ledger/actions/runs/49837036304). Physical-device installation remains unverified.
 
 ## Architecture
 `model.js`: pure validation, integer-kuruş accounting, filtering and exports. `app.js`: UI state and persistence. `sw.js`: scoped offline app-shell cache. `manifest.webmanifest`: install configuration. `model.test.js`: automated unit tests.
