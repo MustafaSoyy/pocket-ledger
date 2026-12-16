@@ -18,3 +18,8 @@ test('malformed budget',()=>assert.throws(()=>M.normalize({...initial,budgets:{'
 test('CSV formula protection',()=>assert.ok(M.csv(M.upsert(initial,t({note:'=2+2'})),'2026-12').includes("'=2+2")));
 test('CSV quote escaping',()=>assert.ok(M.csv(M.upsert(initial,t({note:'a"b'})),'2026-12').includes('a""b')));
 test('empty summary',()=>assert.equal(M.summarize(M.empty(),'2026-12').balance,0));
+
+test('reject ambiguous backup fields', () => {
+  for (const entry of [t({id:'  '}),t({type:['expense']})])
+    assert.throws(() => M.normalize({...initial,transactions:[entry]}))
+})
