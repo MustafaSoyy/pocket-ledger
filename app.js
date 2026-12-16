@@ -7,16 +7,12 @@ function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefi
 function page(id){for(const name of ['dashboard','transactions','settings'])$(name).hidden=name!==id;for(const b of document.querySelectorAll('[data-page]')){if(b.dataset.page===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}$('add').hidden=id==='settings';window.scrollTo(0,0);}
 function list(el,records){el.replaceChildren();if(!records.length){el.append(node('p','Henüz işlem yok.','empty'));return;}for(const t of records){const b=node('button',undefined,'tx');b.type='button';b.append(node('span',t.type==='income'?'↗':'↘','symbol'));const desc=node('span',undefined,'txtext');desc.append(node('b',t.note||M.categories[t.category]),node('small',M.categories[t.category]+' · '+t.date));b.append(desc,node('span',(t.type==='income'?'+':'−')+M.money(t.amount),'txmoney'+(t.type==='income'?' positive':'')));b.addEventListener('click',()=>openEntry(t));el.append(b);}}
 function mountTrend(){
-  const panel=node('section',undefined,'panel');
-  panel.id='trend';
-  panel.innerHTML='<div class="head"><h2>Altı aylık görünüm</h2><button type="button" id="sample"></button></div>'+
-    '<p class="muted"><b class="income">Üst · Gelir</b> / <b class="expense">Alt · Gider</b> · Sağda net tutar</p>'+
-    '<div id="trend-rows"></div><div id="trend-detail" role="status"></div>';
-  $('categories').closest('.panel').before(panel);
+  if(!$('sample'))return;
   $('sample').onclick=()=>{sampleMode=!sampleMode;drawTrend();};
 }
-let sampleMode=location.hash==='#demo';
+let sampleMode=globalThis.location?.hash==='#demo';
 function drawTrend(){
+  if(!$('trend'))return;
   // The sample is isolated from storage, transaction forms and exports.
   const rows=sampleMode
     ? [[220,155],[215,207],[248,181],[224,240],[260,178],[280,190]].map(([inc,out],i)=>({
@@ -70,4 +66,4 @@ function download(name,data,mime){const url=URL.createObjectURL(new Blob([data],
 $('export-json').onclick=()=>{if(storageUnreadable){try{const raw=localStorage.getItem(KEY);if(raw!==null)download('pocket-ledger-recovery.txt',raw,'text/plain');else notice('Kurtarılabilir kayıt yok.');}catch{notice('Kayıtlar okunamadı.');}return;}download('pocket-ledger-'+M.dateKey()+'.json',JSON.stringify(state,null,2),'application/json');};$('export-csv').onclick=()=>download('pocket-ledger-'+month+'.csv',M.csv(state,month),'text/csv;charset=utf-8');$('import-json').onclick=()=>$('file').click();$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('Yedek dosyası 10 MB sınırını aşıyor.');const next=M.normalize(JSON.parse(await f.text()));if(confirm('Mevcut kayıtlar yedekle değiştirilecek. Devam edilsin mi?')&&save(next,true))notice('Yedek geri yüklendi.');}catch(err){notice('Yedek yüklenemedi: '+err.message);}finally{$('file').value='';}};$('clear').onclick=()=>{if(confirm('Tüm gelir, gider ve bütçe kayıtları kalıcı olarak silinsin mi?')&&save({...M.empty(),theme:state.theme},true))notice('Tüm kayıtlar silindi.');};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});$('install').onclick=async()=>{if(installPrompt){try{await installPrompt.prompt();}finally{installPrompt=null;$('install').hidden=true;}}};window.addEventListener('appinstalled',()=>{$('install').hidden=true;});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>notice('Çevrimdışı önbellek kurulamadı. HTTPS veya localhost kullanın.'));render();
 
-if(sampleMode)$('trend').scrollIntoView({block:'center'});
+if(sampleMode)$('trend')?.scrollIntoView({block:'center'});
