@@ -1,19 +1,43 @@
 # Pocket Ledger
 
-Mobile-first offline personal budgeting PWA with integer-cents accounting, local storage, validated backups, and automated tests.
+A mobile-first, Turkish-language personal budgeting PWA. Track income and expenses without an account, bank integration, or external API.
 
-## Status
+## Features
+- Monthly income, expense, net cash flow and category breakdown
+- Create, edit, delete, search and filter transactions
+- Monthly expense limits and overspending indicators
+- Local storage, validated JSON backup/restore, spreadsheet-safe CSV export
+- Light/dark/system themes, installable manifest, offline app shell
 
-**Tested source package has not yet been uploaded to this repository.**
+## Run locally
+Requires Python 3 and a modern browser. From this directory:
 
-The complete source code (pocket-ledger-tested.zip) is prepared and tested locally but has not been published here yet.
+```sh
+python -m http.server 8000
+```
 
-## Testing
+Open `http://localhost:8000`. To use on a phone, deploy the directory to an HTTPS static host such as GitHub Pages. On Android use the browser's Install/Add to Home Screen command; on iPhone use Safari's Share > Add to Home Screen. Offline use requires a successful first load and service worker installation.
 
-- **32 local automated tests passed** (18 domain tests + 14 simulated integration tests)
-- Actual Android/iOS installation not verified
-- PWA privacy: local browser storage only (no external data transmission)
+## Tests
+Requires Node.js 18 or later. No npm dependencies.
 
-## Live Demo
+```sh
+npm test
+node --check app.js
+node --check sw.js
+```
 
-Live demo is not yet available.
+32 automated tests pass: 18 pure domain tests and 14 integration tests using simulated DOM, local storage, downloads and service-worker APIs. They cover exact money arithmetic, dates, monthly totals, budgets, editing/deleting, filtering, backup validation, CSV escaping, storage failures, icon assets, and offline fallback logic. JavaScript syntax checks and local HTTP serving also passed. Browser navigation was blocked by the execution environment (ERR_BLOCKED_BY_ADMINISTRATOR); the simulated tests do not replace real browser or physical device testing.
+
+## Architecture
+`model.js`: pure validation, integer-kuruş accounting, filtering and exports. `app.js`: UI state and persistence. `sw.js`: scoped offline app-shell cache. `manifest.webmanifest`: install configuration. `model.test.js`: automated unit tests.
+
+## Privacy and limitations
+Records remain in browser local storage, not a remote database. They are not encrypted by the app. Clearing site data may erase records. Backups contain private financial information; store them securely. This is an informational personal ledger, not a banking product or financial advice service. No native APK or iOS binary is included.
+
+## Manual acceptance checklist
+1. Add a 125,50 TL expense and a 2.500 TL income; verify net cash flow is 2.374,50 TL.
+2. Set a 1.000 TL monthly limit; verify 874,50 TL remains.
+3. Edit/delete a transaction; search by note and switch months.
+4. Reload, change theme, export JSON, restore a valid backup, reject malformed backup.
+5. Install on Android/iOS over HTTPS, go offline, reopen, and verify persistence.
