@@ -2,6 +2,8 @@
 
 [![CI and Pages](https://github.com/MustafaSoyy/pocket-ledger/actions/workflows/publish.yml/badge.svg?branch=main)](https://github.com/MustafaSoyy/pocket-ledger/actions/workflows/publish.yml) · [Live application](https://mustafasoyy.github.io/pocket-ledger/)
 
+[Explore the six-month sample chart](https://mustafasoyy.github.io/pocket-ledger/#demo) · Select a month to compare income, expenses and the change in spending. The example affects only this chart. Your ledger and exports stay separate.
+
 A mobile-first, Turkish-language personal budgeting PWA. Track income and expenses without an account, bank integration, or external API.
 
 ## Features
@@ -43,3 +45,19 @@ Records remain in browser local storage, not a remote database. They are not enc
 3. Edit/delete a transaction; search by note and switch months.
 4. Reload, change theme, export JSON, restore a valid backup, reject malformed backup.
 5. Install on Android/iOS over HTTPS, go offline, reopen, and verify persistence.
+
+## How the report works
+
+```mermaid
+flowchart TD
+  A["Selected month"] --> B["Build up to six calendar keys"]
+  C["Validated local transactions"] --> D["Sum integer cents in one pass"]
+  B --> D
+  D --> E["Monthly totals and record counts"]
+  E --> F["Actual report"]
+  G["Static example totals"] --> H["Sample report"]
+  H --> I["Interactive comparison"]
+  F --> I
+```
+
+The chart uses a shared scale for income and expense. A dash marks an empty month. An expense comparison appears only when both months have records. Switching to sample mode writes nothing to storage. The mobile [browser check](check_browser.py) exercises this offline.
