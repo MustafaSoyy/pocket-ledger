@@ -23,3 +23,18 @@ test('reject ambiguous backup fields', () => {
   for (const entry of [t({id:'  '}),t({type:['expense']})])
     assert.throws(() => M.normalize({...initial,transactions:[entry]}))
 })
+
+test('six months include empty periods and exclude both outside boundaries', () => {
+  const transactions = [
+    t({date:'2025-07-31'}), t({date:'2025-08-01',amount:1}),
+    t({date:'2026-01-01',amount:99}), t({date:'2026-01-31',type:'income',category:'salary',amount:101}),
+    t({date:'2026-02-01'})
+  ];
+  const rows = M.historyByMonth({transactions},'2026-01');
+  assert.equal(rows.length,6);
+  assert.equal(rows[0].expense,1);
+  assert.equal(rows[4].count,0);
+  assert.deepEqual(rows[5],{month:'2026-01',income:101,expense:99,count:2});
+  assert.equal(M.historyByMonth({transactions},'0001-01').length,1);
+  assert.throws(()=>M.historyByMonth({transactions},'2026-13'));
+});
