@@ -38,3 +38,16 @@ test('six months include empty periods and exclude both outside boundaries', () 
   assert.equal(M.historyByMonth({transactions},'0001-01').length,1);
   assert.throws(()=>M.historyByMonth({transactions},'2026-13'));
 });
+
+test('calendar dates do not depend on local timezone', () => {
+  const old=process.env.TZ;
+  try {
+    process.env.TZ='Pacific/Apia';
+    assert.equal(M.validDate('2011-12-30'),true);
+    assert.equal(M.validDate('1900-02-29'),false);
+    assert.equal(M.validDate('2000-02-29'),true);
+    assert.equal(M.validDate('0001-01-01'),true);
+  } finally {
+    if(old===undefined) delete process.env.TZ; else process.env.TZ=old;
+  }
+});
