@@ -3,7 +3,7 @@ export const types={income:['salary','other'],expense:Object.keys(categories).fi
 export const monthKey=(d=new Date())=>`${String(d.getFullYear()).padStart(4,'0')}-${String(d.getMonth()+1).padStart(2,'0')}`;
 export const dateKey=(d=new Date())=>`${monthKey(d)}-${String(d.getDate()).padStart(2,'0')}`;
 export const validMonth=s=>typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s)&&!s.startsWith('0000');
-export function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&validMonth(s.slice(0,7))&&dateKey(new Date(s+'T12:00:00'))===s;}
+export function validDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&validMonth(s.slice(0,7))&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;}
 const MAX=100000000000;
 export function parseMoney(s){s=String(s).trim();if(!/^\d{1,10}([.,]\d{1,2})?$/.test(s))throw Error('Tutarı en fazla iki ondalık basamakla girin.');const [a,b='']=s.replace(',','.').split('.');const n=Number(a)*100+Number(b.padEnd(2,'0'));if(n<=0||n>MAX)throw Error('Tutar 0,01–1.000.000.000 TL arasında olmalı.');return n;}
 export const money=n=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(n/100);
