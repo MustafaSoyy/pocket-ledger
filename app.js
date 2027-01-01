@@ -1,8 +1,17 @@
 import * as M from './model.js';
 const $=id=>document.getElementById(id), KEY='pocket-ledger-v1';let state=M.empty(), month=M.monthKey(), editing=null, installPrompt=null, storageUnreadable=false;
 function notice(s){$('notice').textContent=s;$('notice').hidden=false;}
-try{const raw=localStorage.getItem(KEY);if(raw)state=M.normalize(JSON.parse(raw));}catch{storageUnreadable=true;notice('Kayıtlar okunamadı. Mevcut verileri korumak için kaydetmeden önce yedek alın veya tarayıcı verilerini kontrol edin.');}
-function save(next,replaceUnreadable=false){if(storageUnreadable&&!replaceUnreadable){notice('Kayıtlar okunamadığı için üzerine yazılmadı. Ayarlardan geçerli bir yedek geri yükleyin veya kayıtları sıfırlayın.');return false;}try{localStorage.setItem(KEY,JSON.stringify(next));state=next;storageUnreadable=false;render();return true;}catch{notice('Kayıt yapılamadı. Tarayıcı depolama iznini veya boş alanı kontrol edin.');return false;}}
+let baseline;
+try{const raw=baseline=localStorage.getItem(KEY);if(raw)state=M.normalize(JSON.parse(raw));}catch{storageUnreadable=true;notice('Kayıtlar okunamadı. Mevcut verileri korumak için kaydetmeden önce yedek alın veya tarayıcı verilerini kontrol edin.');}
+function save(next,replaceUnreadable=false){if(storageUnreadable&&!replaceUnreadable){notice('Kayıtlar okunamadığı için üzerine yazılmadı. Ayarlardan geçerli bir yedek geri yükleyin veya kayıtları sıfırlayın.');return false;}try{
+  if (localStorage.getItem(KEY) !== baseline) {
+    notice('Kayıtlar başka bir sekmede değişti. Üzerine yazılmadı. Sayfayı yenileyin.');
+    return false;
+  }
+  const payload = JSON.stringify(next);
+  localStorage.setItem(KEY,payload);
+  baseline = payload;
+  state=next;storageUnreadable=false;render();return true;}catch{notice('Kayıt yapılamadı. Tarayıcı depolama iznini veya boş alanı kontrol edin.');return false;}}
 function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function page(id){for(const name of ['dashboard','transactions','settings'])$(name).hidden=name!==id;for(const b of document.querySelectorAll('[data-page]')){if(b.dataset.page===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}$('add').hidden=id==='settings';window.scrollTo(0,0);}
 function list(el,records){el.replaceChildren();if(!records.length){el.append(node('p','Henüz işlem yok.','empty'));return;}for(const t of records){const b=node('button',undefined,'tx');b.type='button';b.append(node('span',t.type==='income'?'↗':'↘','symbol'));const desc=node('span',undefined,'txtext');desc.append(node('b',t.note||M.categories[t.category]),node('small',M.categories[t.category]+' · '+t.date));b.append(desc,node('span',(t.type==='income'?'+':'−')+M.money(t.amount),'txmoney'+(t.type==='income'?' positive':'')));b.addEventListener('click',()=>openEntry(t));el.append(b);}}
@@ -63,7 +72,34 @@ $('delete').onclick=()=>{if(editing&&confirm('Bu işlem silinsin mi?')&&save(M.r
 $('budget-edit').onclick=()=>{$('limit').value=state.budgets[month]?(state.budgets[month]/100).toFixed(2).replace('.',','):'0';$('budget-error').textContent='';$('budget').showModal();};$('budget-form').onsubmit=e=>{e.preventDefault();try{const v=$('limit').value.trim();const n=/^0+(?:[.,]0{1,2})?$/.test(v)?0:M.parseMoney(v);if(save(M.setBudget(state,month,n))){$('budget').close();notice('Bütçe güncellendi.');}else $('budget-error').textContent='Kayıt yapılamadı.';}catch(err){$('budget-error').textContent=err.message;}};
 $('theme').onchange=()=>{if(!save({...state,theme:$('theme').value}))render();};
 function download(name,data,mime){const url=URL.createObjectURL(new Blob([data],{type:mime})),a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
-$('export-json').onclick=()=>{if(storageUnreadable){try{const raw=localStorage.getItem(KEY);if(raw!==null)download('pocket-ledger-recovery.txt',raw,'text/plain');else notice('Kurtarılabilir kayıt yok.');}catch{notice('Kayıtlar okunamadı.');}return;}download('pocket-ledger-'+M.dateKey()+'.json',JSON.stringify(state,null,2),'application/json');};$('export-csv').onclick=()=>download('pocket-ledger-'+month+'.csv',M.csv(state,month),'text/csv;charset=utf-8');$('import-json').onclick=()=>$('file').click();$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('Yedek dosyası 10 MB sınırını aşıyor.');const next=M.normalize(JSON.parse(await f.text()));if(confirm('Mevcut kayıtlar yedekle değiştirilecek. Devam edilsin mi?')&&save(next,true))notice('Yedek geri yüklendi.');}catch(err){notice('Yedek yüklenemedi: '+err.message);}finally{$('file').value='';}};$('clear').onclick=()=>{if(confirm('Tüm gelir, gider ve bütçe kayıtları kalıcı olarak silinsin mi?')&&save({...M.empty(),theme:state.theme},true))notice('Tüm kayıtlar silindi.');};
+$('export-json').onclick=()=>{if(storageUnreadable){try{const raw=localStorage.getItem(KEY);if(raw!==null)download('pocket-ledger-recovery.txt',raw,'text/plain');else notice('Kurtarılabilir kayıt yok.');}catch{notice('Kayıtlar okunamadı.');}return;}download('pocket-ledger-'+M.dateKey()+'.json',JSON.stringify(state,null,2),'application/json');};$('export-csv').onclick=()=>download('pocket-ledger-'+month+'.csv',M.csv(state,month),'text/csv;charset=utf-8');
+$('monthly-csv').onclick = () => download('aylik-ozet-'+month+'.csv',
+  M.monthlyCsv(state,month),'text/csv;charset=utf-8');
+$('import-json').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  try {
+    if (file.size > 10*1024*1024) throw Error('Yedek dosyası 10 MB sınırını aşıyor.');
+    const next = M.normalize(JSON.parse(await file.text()));
+    const summary = M.backupSummary(next);
+    const lines = [
+      'Yedek önizlemesi',
+      summary.count+' işlem, '+summary.budgets+' aylık bütçe',
+      summary.first ? summary.first+' – '+summary.last : 'Bu yedekte işlem yok.',
+      'Gelir '+M.money(summary.income)+' / Gider '+M.money(summary.expense),
+      storageUnreadable ? 'Mevcut veriler okunamıyor. Önce kurtarma kopyası indirin.'
+        : 'Mevcut '+state.transactions.length+' işlem ve '+Object.keys(state.budgets).length+' bütçe değiştirilecek.',
+      'Bu yedeği geri yüklemek istiyor musunuz?'
+    ];
+    if (confirm(lines.join('\n')) && save(next,true)) notice('Yedek geri yüklendi.');
+  } catch (err) {
+    notice('Yedek yüklenemedi. '+err.message);
+  } finally {
+    $('file').value = '';
+  }
+};
+$('clear').onclick=()=>{if(confirm('Tüm gelir, gider ve bütçe kayıtları kalıcı olarak silinsin mi?')&&save({...M.empty(),theme:state.theme},true))notice('Tüm kayıtlar silindi.');};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false;});$('install').onclick=async()=>{if(installPrompt){try{await installPrompt.prompt();}finally{installPrompt=null;$('install').hidden=true;}}};window.addEventListener('appinstalled',()=>{$('install').hidden=true;});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>notice('Çevrimdışı önbellek kurulamadı. HTTPS veya localhost kullanın.'));render();
 
 if(sampleMode)$('trend')?.scrollIntoView({block:'center'});

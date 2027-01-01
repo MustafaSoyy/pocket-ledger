@@ -51,3 +51,15 @@ test('calendar dates do not depend on local timezone', () => {
     if(old===undefined) delete process.env.TZ; else process.env.TZ=old;
   }
 });
+
+test('backup preview covers all months without exposing notes', () => {
+  const state = M.upsert(initial, t({id:'2', date:'2025-01-01', type:'income', category:'salary', amount:5000}));
+  assert.deepEqual(M.backupSummary(state), {count:2, budgets:0, first:'2025-01-01', last:'2026-12-15', income:5000, expense:1234});
+  assert.equal(M.backupSummary(M.empty()).first, null);
+});
+test('six-month export includes empty months and negative balances', () => {
+  const rows = M.monthlyCsv(initial,'2027-01').split('\r\n');
+  assert.equal(rows.length,7);
+  assert.equal(rows[5],'2026-12;1;0,00;12,34;-12,34');
+  assert.equal(rows[6],'2027-01;0;0,00;0,00;0,00');
+});

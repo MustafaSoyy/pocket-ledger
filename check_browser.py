@@ -51,6 +51,22 @@ def main():
             assert page.evaluate("JSON.stringify(localStorage)") == before
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.screenshot(path="browser-preview.png", full_page=True)
+            page.locator('[data-page="settings"]').click()
+            prompts = []
+            def reject_restore(dialog):
+                prompts.append(dialog.message)
+                dialog.dismiss()
+            page.once('dialog', reject_restore)
+            page.locator('#file').set_input_files({
+                'name': 'empty.json', 'mimeType': 'application/json',
+                'buffer': b'{"version":1,"transactions":[],"budgets":{}}',
+            })
+            page.wait_for_function("document.getElementById('file').files.length === 0")
+            assert prompts and '0 işlem' in prompts[0]
+            assert page.evaluate("JSON.stringify(localStorage)") == before
+            with page.expect_download() as download:
+                page.locator('#monthly-csv').click()
+            assert download.value.suggested_filename.startswith('aylik-ozet-')
             assert not errors, errors
             context.close()
             browser.close()

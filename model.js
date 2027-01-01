@@ -37,3 +37,23 @@ export function historyByMonth(state, end) {
   }
   return [...rows.values()];
 }
+
+export function backupSummary(state) {
+  let income = 0, expense = 0, first = null, last = null;
+  for (const entry of state.transactions) {
+    if (entry.type === 'income') income += entry.amount;
+    else expense += entry.amount;
+    if (!first || entry.date < first) first = entry.date;
+    if (!last || entry.date > last) last = entry.date;
+  }
+  return {count:state.transactions.length, budgets:Object.keys(state.budgets).length,
+    first, last, income, expense};
+}
+
+export function monthlyCsv(state, end) {
+  const rows = historyByMonth(state, end).map(({month, income, expense, count}) => {
+    const amounts = [income, expense, income-expense].map(n => (n/100).toFixed(2).replace('.', ','));
+    return [month, count, ...amounts].join(';');
+  });
+  return '\uFEFFAy;İşlem;Gelir (TRY);Gider (TRY);Net (TRY)\r\n' + rows.join('\r\n');
+}
