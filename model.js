@@ -57,3 +57,13 @@ export function monthlyCsv(state, end) {
   });
   return '\uFEFFAy;İşlem;Gelir (TRY);Gider (TRY);Net (TRY)\r\n' + rows.join('\r\n');
 }
+
+// Keep projections separate from posted transactions and backups.
+export function forecast(balance, target, subscriptions) {
+  if (![balance,target,...subscriptions].every(Number.isSafeInteger) ||
+      target < 0 || subscriptions.some(x=>x<=0)) throw Error('Geçersiz plan.');
+  const recurring = subscriptions.reduce((a,b)=>a+b,0);
+  const net = balance-recurring;
+  return {recurring, net, gap: Math.max(0,target-net),
+    progress: target ? Math.min(100,Math.max(0,Math.floor(100*net/target))) : 0};
+}

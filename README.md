@@ -67,3 +67,6 @@ The chart uses a shared scale for income and expense. A dash marks an empty mont
 Settings shows the incoming date range, transaction and budget counts, income and expenses before replacing data. Cancel to leave storage unchanged. Export a JSON backup before confirming a replacement. A stale tab checks the stored snapshot before saving and asks for a reload if another tab changed it. This check does not make concurrent writes atomic.
 
 Choose **6 aylık özeti CSV indir** for a six-month summary ending in the selected month. The export uses actual transactions, never the sample chart, and excludes transaction notes.
+
+## Finora
+Set a monthly savings target and enter pending subscriptions in the dashboard. The projection uses integer cents and never posts a transaction. Remove paid items from the plan when recording them. Plans stay in separate browser storage outside transaction backups.
