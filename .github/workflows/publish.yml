@@ -23,6 +23,7 @@ jobs:
           npm test
           node --check app.js
           node --check sw.js
+          node --check plan.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -40,7 +41,7 @@ jobs:
       - name: Package public assets
         run: |
           mkdir _site
-          cp index.html style.css app.js model.js manifest.webmanifest icon.svg icon-192.png icon-512.png sw.js _site/
+          cp index.html style.css plan.js app.js model.js manifest.webmanifest icon.svg icon-192.png icon-512.png sw.js _site/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
